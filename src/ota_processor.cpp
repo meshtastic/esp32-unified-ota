@@ -148,15 +148,17 @@ void OtaProcessor::handleOtaStart(const char* args) {
         return;
     }
 
-    if (!hash_string_to_bytes(hash_hex, _expected_hash)) {
+    // Parse into a local buffer: a rejected command must not change the hash of an OTA in progress.
+    uint8_t client_hash[32];
+    if (!hash_string_to_bytes(hash_hex, client_hash)) {
         sendResponse("ERR Invalid Hash\n");
         return;
     }
 
     if (_has_nvs_hash) {
-        if (memcmp(_expected_hash, _nvs_expected_hash, 32) != 0) {
+        if (memcmp(client_hash, _nvs_expected_hash, 32) != 0) {
             INFO("Security Alert: Client provided hash does not match NVS hash!");
-            print_hash("Client: ", _expected_hash);
+            print_hash("Client: ", client_hash);
             print_hash("NVS   : ", _nvs_expected_hash);
             sendResponse("ERR Hash Rejected (NVS Mismatch)\n");
             return;
@@ -165,6 +167,7 @@ void OtaProcessor::handleOtaStart(const char* args) {
         sendResponse("ERR No Hash (NVS hash missing)\n");
         return;
     }
+    memcpy(_expected_hash, client_hash, 32);
 
     _firmware_size = size;
     _target_partition = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL);
