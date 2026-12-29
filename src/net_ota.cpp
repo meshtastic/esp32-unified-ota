@@ -13,7 +13,7 @@
 #define BROADCAST_INTERVAL_SEC 1
 
 // File-scope statics — moved off the main task stack (3584 B per sdkconfig) to relieve
-// stack pressure that seem to cause a russian roulette of StackOverflow panics during WiFi OTA on
+// stack pressure that seems to cause a russian roulette of StackOverflow panics during WiFi OTA on
 // ESP32-S3 (issue #8). BLE OTA already does this with `static OtaProcessor otaProcessor;`
 // at file scope (see ble_ota.cpp:33) — this mirrors that convention. Per-connection state
 // (client_sock, client_addr, client_addr_len, fd_set, timeval) STAYS on the stack so it
@@ -58,7 +58,7 @@ void start_network_ota_process(const nvs_config_t *config) {
 
     INFO("Listening on TCP port %d", OTA_PORT);
 
-    // Set the expencted hash from the NVS
+    // Set the expected hash from the NVS
     otaProcessor.setNvramExpectedHash(config->ota_hash);
     otaProcessor.setAckEnabled(true);
     

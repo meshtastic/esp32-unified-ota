@@ -2,7 +2,7 @@
 
 [![MemBrowse](https://membrowse.com/badge.svg)](https://membrowse.com/public/meshtastic/esp32-unified-ota)
 
-The is an AI-fueled fever dream mash-up of the the WiFi and BLE OTA updaters for ESP-32
+This is an AI-fueled fever dream mash-up of the WiFi and BLE OTA updaters for ESP-32
 
 - BLE Updater: https://github.com/meshtastic/firmware-ota
 - WiFi Updater: https://github.com/meshtastic/firmware-ota-wifi
@@ -159,12 +159,12 @@ idf.py build
 
 ## Using this during development
 
-- Apply merge the changes in the firmware `meshtastic-ota` branch into your firmware
+- Merge the changes in the firmware `meshtastic-ota` branch into your firmware
   version of choice. 
 
 - Build and install this version on your device
 
-- Buind and install this OTA firmware into the OTA_1 partition.  Be careful only
+- Build and install this OTA firmware into the OTA_1 partition.  Be careful to only
   write the OTA_1 partition and not any of the supporting partitions.  The 
   platformio.ini file has a custom update step to do this using esptool.py
 
