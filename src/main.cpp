@@ -67,7 +67,7 @@ extern "C" void app_main(void) {
     } else {
         #ifdef USE_BLE_OTA
         INFO("Mode: BLE OTA");
-        // Create the task with 8KB stack to prevent overflow (might be uncessary)
+        // Create the task with 8KB stack to prevent overflow (might be unnecessary)
         xTaskCreate(ble_ota_task, "ble_ota_task", 8192, NULL, 5, NULL);
         #else
         FAIL("BLE Mode requested but not compiled in.");

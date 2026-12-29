@@ -249,7 +249,7 @@ void OtaProcessor::endOta() {
         print_hash("Calc: ", calculated_hash);
         print_hash("Exp : ", _expected_hash);
         sendResponse("ERR Hash Mismatch\n");
-        // Do not use esp_ota_abort becasue we're not doing the flip/flop partition thing.
+        // Do not use esp_ota_abort because we're not doing the flip/flop partition thing.
         _ota_handle = 0; 
         reset();
         return;
