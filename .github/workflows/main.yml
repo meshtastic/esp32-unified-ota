@@ -24,22 +24,40 @@ on:
         required: false
         default: false
         type: boolean
+      tag:
+        description: Existing tag to release, e.g. v1.0.2 (default is the tag the workflow runs from)
+        required: false
+        default: ""
+        type: string
 
 jobs:
   version:
     if: inputs.create_release == true
     runs-on: ubuntu-slim
     steps:
-      - uses: actions/checkout@v6
       - id: version
+        env:
+          TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
         run: |
-          VERSION=$(cat version.txt)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release needs a vX.Y.Z tag, got '$TAG'. Run from a tag or fill in the tag input."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      # Fails here if the tag does not exist, so the release step cannot create it
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ steps.version.outputs.tag }}
     outputs:
+      tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
 
   build:
     name: build (${{ matrix.pio_env }})
+    needs: version
+    # The version job is skipped unless this is a release
+    if: ${{ !cancelled() && needs.version.result != 'failure' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -70,7 +88,7 @@ jobs:
           # MemBrowse needs the parent commit
           fetch-depth: 2
           submodules: recursive
-          ref: ${{github.event.pull_request.head.ref}}
+          ref: ${{ needs.version.outputs.tag && format('refs/tags/{0}', needs.version.outputs.tag) || github.event.pull_request.head.ref }}
           repository: ${{github.event.pull_request.head.repo.full_name}}
           
       - name: Setup Python
@@ -81,6 +99,13 @@ jobs:
 
       - name: Install Python Dependencies (PlatformIO)
         run: pip install -r requirements.txt
+
+      # version.txt is compiled into the firmware; the tag decides what a release reports
+      - name: Set release version
+        if: needs.version.outputs.version != ''
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: echo "$VERSION" > version.txt
 
       - name: Build ${{ matrix.pio_env}}
         env:
@@ -129,8 +154,8 @@ jobs:
         with:
           draft: true
           prerelease: true
-          name: Meshtastic ESP32 Unified OTA ${{ github.ref_name }}
+          name: Meshtastic ESP32 Unified OTA ${{ needs.version.outputs.tag }}
           generate_release_notes: true
-          tag_name: v${{ needs.version.outputs.version }}
+          tag_name: ${{ needs.version.outputs.tag }}
           files: |
             mt-*-ota.bin
